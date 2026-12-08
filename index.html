@@ -3742,7 +3742,7 @@ const MAIN=[['play','PLAY','GO'],['howto','HOW TO PLAY','NEW'],['prof','PROFILE'
 const TICK=['WEST SYDNEY','NO SLEEP','WATCH THE COPS','HIT THE K-MART','ROB THE SERVO','KEEP YOUR HEAD DOWN','CASH IS KING','BUY A GAT FROM ASTON','DONT BE A DOG','SHE\'LL BE RIGHT'];
 root.innerHTML='<div class="vg"></div><div class="pf"></div><div class="sc"></div><div class="bar t"></div><div class="bar b"></div>'+
 '<div class="col"><div class="tag"><b>ALPHA</b>WEST SYDNEY</div><h1 id="mmh"><span class="a">GRAND THEFT</span><span class="e">REALITY</span></h1><div class="sub">No sleep <i>/</i> no mercy <i>/</i> no worries</div><div id="mmc"></div></div>'+
-'<div class="tk"><div>'+(TICK.join('   //   ')+'   //   ').repeat(3)+'</div></div><button class="sd" id="mmsd">SOUND: OFF</button><div class="ver">BUILD 113</div><div class="hint" id="mmhint">CLICK ANYWHERE FOR SOUND</div><div class="toast" id="mmto"></div>';
+'<div class="tk"><div>'+(TICK.join('   //   ')+'   //   ').repeat(3)+'</div></div><button class="sd" id="mmsd">SOUND: OFF</button><div class="ver">BUILD 114</div><div class="hint" id="mmhint">CLICK ANYWHERE FOR SOUND</div><div class="toast" id="mmto"></div>';
 document.body.appendChild(root);try{GTRA.chip(root)}catch(e){}
 const fade=document.createElement('div');fade.id='mmf';document.body.appendChild(fade);
 const cont=$('mmc');
@@ -5412,7 +5412,7 @@ function mpBar(){mpUI();const U=MP.ui,off=MP.st==='off'||MP.st==='idle'||MP.st==
  U.bar.className=MP.st==='off'?'off':MP.conn?'':'rc';const live=MP.st==='live';
  U.st.innerHTML='<span class="dot"></span>'+(MP.st==='off'?'SOLO':MP.st==='boot'?'FINDING A SERVER':MP.st==='err'?'ERROR':!MP.conn?'RECONNECTING':'ONLINE');
  if(!live){U.code.textContent=MP.st==='off'?'OFFLINE':'----';U.n.textContent='-/'+MP_MAX;U.ping.textContent='--';U.ping.className='pg';U.up.textContent='--:--';U.fr.textContent='0';U.kd.textContent=MP.me.k+' / '+MP.me.d;
-  U.hint.textContent=MP.st==='off'?'MULTIPLAYER NEEDS A SIGNED IN VIEWER  ·  PLAYING SOLO':MP.st==='err'?'B SERVERS  ·  RETRY':'MATCHMAKING...';for(const i of U.pips.children)i.className='';return}
+  U.hint.textContent=MP.st==='off'?(window.claude&&window.claude.use?'MULTIPLAYER NEEDS A SIGNED IN VIEWER  ·  PLAYING SOLO':'MULTIPLAYER IS CLAUDE.AI ONLY FOR NOW  ·  PLAYING SOLO'):MP.st==='err'?'B SERVERS  ·  RETRY':'MATCHMAKING...';for(const i of U.pips.children)i.className='';return}
  const pl=mpPlayers(),n=pl.length;U.code.textContent=MP.code;U.n.textContent=n+'/'+MP_MAX;[...U.pips.children].forEach((e,i)=>e.className=i===0?'me':i<n?'on':'');
  let jt=MP.me.jt,fr=0;for(const p of pl){if(p.jt&&p.jt<jt)jt=p.jt;fr+=p.k||0}U.up.textContent=mpTime(Date.now()-jt);U.fr.textContent=fr;U.kd.textContent=MP.me.k+' / '+MP.me.d+(MP.prot>0?' *':'');
  const pg=MP.ping;U.ping.textContent=pg?pg+' MS':'--';U.ping.className='pg '+(!pg?'':pg<90?'g':pg<180?'y':'r');U.hint.textContent='TAB PLAYERS  ·  B SERVERS  ·  T CHAT'+(MP.prot>0?'  ·  SPAWN SHIELD':'')}
@@ -5536,7 +5536,7 @@ function mpPanel(show,mode){mpUI();const U=MP.ui;if(show===false){MP.open=false;
 function mpSrvView(bx,pick,ingame){const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
  const list=mpServers(),ready=!!MP.lobby&&MP.lobbyReady&&!MP.lobbyBad;let tot=0,all=0;for(const s of list)tot+=s.n;if(MP.lobby)for(const p of MP.lobby.peers())if(p.kind==='viewer')all++;
  const st=h('div','mst');for(const [l,v] of[['ONLINE NOW',all||'-'],['SERVERS',list.length],['IN GAME',tot],['SERVER SIZE',MP_MAX]]){const d=h('div');d.appendChild(h('small','',l));d.appendChild(h('b','',String(v)));st.appendChild(d)}bx.appendChild(st);
- if(!ready){bx.appendChild(h('div','mem',MP.noRoom||MP.lobbyBad?'MULTIPLAYER NEEDS A SIGNED IN VIEWER WITH ACCESS TO THIS PAGE':'CONNECTING...'));if(!(MP.noRoom||MP.lobbyBad))return}
+ if(!ready){bx.appendChild(h('div','mem',MP.noRoom||MP.lobbyBad?(window.claude&&window.claude.use?'MULTIPLAYER NEEDS A SIGNED IN VIEWER WITH ACCESS TO THIS PAGE':'MULTIPLAYER ONLY WORKS ON THE CLAUDE.AI LINK FOR NOW. SINGLEPLAYER WORKS EVERYWHERE'):'CONNECTING...'));if(!(MP.noRoom||MP.lobbyBad))return}
  else if(!list.length)bx.appendChild(h('div','mem','NO ACTIVE SERVERS YET. HIT QUICK PLAY TO OPEN ONE'));
  for(const s of list){const r=h('div','mrow'+(s.code===MP.code&&ingame?' me':''));r.appendChild(h('div','mcd',s.code));const pp=h('div','mpl');const bar=h('div','mbar'),u=h('u');u.style.width=(s.n/MP_MAX*100)+'%';bar.appendChild(u);pp.appendChild(bar);pp.appendChild(h('span','',s.n+'/'+MP_MAX));r.appendChild(pp);
   const here=ingame&&s.code===MP.code,b=h('button','',here?'HERE':s.n>=MP_MAX?'FULL':'JOIN');b.disabled=here||s.n>=MP_MAX||!ready;b.onclick=()=>pick(s.code);r.appendChild(b);bx.appendChild(r)}
