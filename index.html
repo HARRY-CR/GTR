@@ -3742,7 +3742,7 @@ const MAIN=[['play','PLAY','GO'],['howto','HOW TO PLAY','NEW'],['prof','PROFILE'
 const TICK=['WEST SYDNEY','NO SLEEP','WATCH THE COPS','HIT THE K-MART','ROB THE SERVO','KEEP YOUR HEAD DOWN','CASH IS KING','BUY A GAT FROM ASTON','DONT BE A DOG','SHE\'LL BE RIGHT'];
 root.innerHTML='<div class="vg"></div><div class="pf"></div><div class="sc"></div><div class="bar t"></div><div class="bar b"></div>'+
 '<div class="col"><div class="tag"><b>ALPHA</b>WEST SYDNEY</div><h1 id="mmh"><span class="a">GRAND THEFT</span><span class="e">REALITY</span></h1><div class="sub">No sleep <i>/</i> no mercy <i>/</i> no worries</div><div id="mmc"></div></div>'+
-'<div class="tk"><div>'+(TICK.join('   //   ')+'   //   ').repeat(3)+'</div></div><button class="sd" id="mmsd">SOUND: OFF</button><div class="ver">BUILD 114</div><div class="hint" id="mmhint">CLICK ANYWHERE FOR SOUND</div><div class="toast" id="mmto"></div>';
+'<div class="tk"><div>'+(TICK.join('   //   ')+'   //   ').repeat(3)+'</div></div><button class="sd" id="mmsd">SOUND: OFF</button><div class="ver">BUILD 115</div><div class="hint" id="mmhint">CLICK ANYWHERE FOR SOUND</div><div class="toast" id="mmto"></div>';
 document.body.appendChild(root);try{GTRA.chip(root)}catch(e){}
 const fade=document.createElement('div');fade.id='mmf';document.body.appendChild(fade);
 const cont=$('mmc');
@@ -5412,7 +5412,7 @@ function mpBar(){mpUI();const U=MP.ui,off=MP.st==='off'||MP.st==='idle'||MP.st==
  U.bar.className=MP.st==='off'?'off':MP.conn?'':'rc';const live=MP.st==='live';
  U.st.innerHTML='<span class="dot"></span>'+(MP.st==='off'?'SOLO':MP.st==='boot'?'FINDING A SERVER':MP.st==='err'?'ERROR':!MP.conn?'RECONNECTING':'ONLINE');
  if(!live){U.code.textContent=MP.st==='off'?'OFFLINE':'----';U.n.textContent='-/'+MP_MAX;U.ping.textContent='--';U.ping.className='pg';U.up.textContent='--:--';U.fr.textContent='0';U.kd.textContent=MP.me.k+' / '+MP.me.d;
-  U.hint.textContent=MP.st==='off'?(window.claude&&window.claude.use?'MULTIPLAYER NEEDS A SIGNED IN VIEWER  ·  PLAYING SOLO':'MULTIPLAYER IS CLAUDE.AI ONLY FOR NOW  ·  PLAYING SOLO'):MP.st==='err'?'B SERVERS  ·  RETRY':'MATCHMAKING...';for(const i of U.pips.children)i.className='';return}
+  U.hint.textContent=MP.st==='off'?'MULTIPLAYER UNAVAILABLE  ·  PLAYING SOLO':MP.st==='err'?'B SERVERS  ·  RETRY':'MATCHMAKING...';for(const i of U.pips.children)i.className='';return}
  const pl=mpPlayers(),n=pl.length;U.code.textContent=MP.code;U.n.textContent=n+'/'+MP_MAX;[...U.pips.children].forEach((e,i)=>e.className=i===0?'me':i<n?'on':'');
  let jt=MP.me.jt,fr=0;for(const p of pl){if(p.jt&&p.jt<jt)jt=p.jt;fr+=p.k||0}U.up.textContent=mpTime(Date.now()-jt);U.fr.textContent=fr;U.kd.textContent=MP.me.k+' / '+MP.me.d+(MP.prot>0?' *':'');
  const pg=MP.ping;U.ping.textContent=pg?pg+' MS':'--';U.ping.className='pg '+(!pg?'':pg<90?'g':pg<180?'y':'r');U.hint.textContent='TAB PLAYERS  ·  B SERVERS  ·  T CHAT'+(MP.prot>0?'  ·  SPAWN SHIELD':'')}
@@ -5421,6 +5421,7 @@ function mpServers(){const m=new Map();if(!MP.lobby)return[];for(const p of MP.l
  return[...m.values()].sort((a,b)=>b.n-a.n||a.jt-b.jt)}
 function mpPick(skip){const l=mpServers().filter(s=>s.n<MP_MAX&&s.code!==skip);return l.length?l[0].code:mpCode()}
 function mpLobbyInit(){if(MP.lobbyP)return MP.lobbyP;MP.lobbyP=(async()=>{let lob=null;try{lob=window.claude&&window.claude.use?await window.claude.use('room'):null}catch(e){lob=null}
+ if(!lob){try{await p2pLoad();lob=p2pLobby();MP.p2p=true}catch(e){lob=null}}
  if(!lob){MP.lobbyP=null;MP.noRoom=true;return null}
  MP.lobby=lob;let nm='';try{const u=await window.claude.use('user');const me=u&&await u.me();nm=mpClean(me&&me.name?String(me.name).split(/\s+/)[0]:'',12)}catch(e){}
  MP.me.nm=(window.GTRA&&GTRA.mpName&&GTRA.mpName())||nm||('ESHAY'+(1000+((Math.random()*9000)|0)));MP.me.sd=(Math.random()*2147483647)|0;MP.me.jt=Date.now();
@@ -5536,7 +5537,7 @@ function mpPanel(show,mode){mpUI();const U=MP.ui;if(show===false){MP.open=false;
 function mpSrvView(bx,pick,ingame){const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
  const list=mpServers(),ready=!!MP.lobby&&MP.lobbyReady&&!MP.lobbyBad;let tot=0,all=0;for(const s of list)tot+=s.n;if(MP.lobby)for(const p of MP.lobby.peers())if(p.kind==='viewer')all++;
  const st=h('div','mst');for(const [l,v] of[['ONLINE NOW',all||'-'],['SERVERS',list.length],['IN GAME',tot],['SERVER SIZE',MP_MAX]]){const d=h('div');d.appendChild(h('small','',l));d.appendChild(h('b','',String(v)));st.appendChild(d)}bx.appendChild(st);
- if(!ready){bx.appendChild(h('div','mem',MP.noRoom||MP.lobbyBad?(window.claude&&window.claude.use?'MULTIPLAYER NEEDS A SIGNED IN VIEWER WITH ACCESS TO THIS PAGE':'MULTIPLAYER ONLY WORKS ON THE CLAUDE.AI LINK FOR NOW. SINGLEPLAYER WORKS EVERYWHERE'):'CONNECTING...'));if(!(MP.noRoom||MP.lobbyBad))return}
+ if(!ready){bx.appendChild(h('div','mem',MP.noRoom||MP.lobbyBad?'COULD NOT REACH THE MULTIPLAYER RELAY. CHECK YOUR CONNECTION, THEN GO BACK AND TRY AGAIN':'CONNECTING...'));if(!(MP.noRoom||MP.lobbyBad))return}
  else if(!list.length)bx.appendChild(h('div','mem','NO ACTIVE SERVERS YET. HIT QUICK PLAY TO OPEN ONE'));
  for(const s of list){const r=h('div','mrow'+(s.code===MP.code&&ingame?' me':''));r.appendChild(h('div','mcd',s.code));const pp=h('div','mpl');const bar=h('div','mbar'),u=h('u');u.style.width=(s.n/MP_MAX*100)+'%';bar.appendChild(u);pp.appendChild(bar);pp.appendChild(h('span','',s.n+'/'+MP_MAX));r.appendChild(pp);
   const here=ingame&&s.code===MP.code,b=h('button','',here?'HERE':s.n>=MP_MAX?'FULL':'JOIN');b.disabled=here||s.n>=MP_MAX||!ready;b.onclick=()=>pick(s.code);r.appendChild(b);bx.appendChild(r)}
@@ -6983,6 +6984,55 @@ function kmTick(dt){kmJunkTick();
  if(J.limit&&J.t>J.limit){kmFail('OUT OF TIME');return}
  KYM.tm-=dt;if(KYM.tm<=0){KYM.tm=.6;const q=KE[J.def.ty].route(J),i=PH.list.findIndex(e=>e.id==='kjob');if(q&&i>=0){PH.list[i].x=q.x;PH.list[i].z=q.z}}
  kmHudTick()}
+
+// ================= PEER-TO-PEER MULTIPLAYER (works on any website, no claude.ai needed) =================
+// Players connect straight to each other with WebRTC (PeerJS free public relay finds them). One player in each server code is the host and relays for the rest.
+const P2P_LIB='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',P2P_MAX=16;
+function p2pLoad(){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement('script');s.src=P2P_LIB;s.onload=()=>window.Peer?res():rej(new Error('no peer'));s.onerror=()=>rej(new Error('load'));document.head.appendChild(s);setTimeout(()=>rej(new Error('timeout')),10000)})}
+function p2pRoom(selfId,isHost,peer){
+ const R={selfId,isHost,peers:new Map([[selfId,{}]]),evh:{},pl:[],cl:[],conns:new Map(),up:null,dirty:false,live:true,left:false,tick:0,cur:[]};
+ const snap=()=>[...R.peers.entries()].map(([id,v])=>({peer:id,by:null,isMe:id===selfId,sameTab:id===selfId,kind:'viewer',guest:false,presence:Object.freeze(Object.assign({},v)),updatedAt:Date.now()}));
+ R.cur=snap();
+ const fire=()=>{R.cur=snap();for(const f of R.pl.slice())try{f[0]({peers:R.cur,joined:R.cur,left:[],updated:[]})}catch(e){}};
+ const disp=(topic,data,from)=>{const hs=R.evh[topic];if(hs)for(const h of hs.slice())try{h({topic,data,peer:from,by:null,isMe:from===selfId,sameTab:from===selfId,kind:'viewer',guest:false})}catch(e){}};
+ const bcast=m=>{for(const c of R.conns.values())try{c.send(m)}catch(e){}};
+ const merge=(id,p)=>{let v=R.peers.get(id);if(!v){v={};R.peers.set(id,v)}for(const k in p){if(p[k]===null)delete v[k];else v[k]=p[k]}};
+ const down=()=>{if(!R.live)return;R.live=false;for(const f of R.pl.slice())try{f[1]&&f[1](new Error('closed'))}catch(e){}for(const f of R.cl.slice())try{f(false)}catch(e){}};
+ R.onMsg=(from,m)=>{if(!m||typeof m!=='object')return;
+  if(isHost){if(m.t==='pres'&&m.p&&typeof m.p==='object'){merge(from,m.p);R.dirty=true}else if(m.t==='emit'&&typeof m.topic==='string'){const o={t:'ev',from,topic:m.topic,data:m.data};bcast(o);disp(m.topic,m.data,from)}}
+  else{if(m.t==='peers'&&Array.isArray(m.list)){R.peers=new Map(m.list);if(!R.peers.has(selfId))R.peers.set(selfId,{});fire()}else if(m.t==='ev'){disp(m.topic,m.data,m.from)}}};
+ R.api={name:'p2p',
+  presence:async p=>{merge(selfId,p);if(isHost)R.dirty=true;else if(R.up&&R.live)try{R.up.send({t:'pres',p})}catch(e){}},
+  peers:()=>R.cur,onPeers:(f,e)=>{const ent=[f,e];R.pl.push(ent);setTimeout(()=>{try{f({peers:R.cur,joined:R.cur,left:[],updated:[]})}catch(x){}},0);return()=>{const i=R.pl.indexOf(ent);if(i>=0)R.pl.splice(i,1)}},
+  emit:async(topic,data)=>{if(!R.live)return;if(isHost){bcast({t:'ev',from:selfId,topic,data});disp(topic,data,selfId)}else if(R.up)R.up.send({t:'emit',topic,data})},
+  on:(topic,f)=>{(R.evh[topic]=R.evh[topic]||[]).push(f);return()=>{const a=R.evh[topic],i=a?a.indexOf(f):-1;if(i>=0)a.splice(i,1)}},
+  connected:()=>R.live,onConnection:f=>{R.cl.push(f);setTimeout(()=>{try{f(R.live)}catch(e){}},0);return()=>{}},
+  leave:async()=>{removeEventListener('pagehide',R.ph);removeEventListener('beforeunload',R.ph);R.left=true;R.live=false;clearInterval(R.tick);try{for(const c of R.conns.values())c.close()}catch(e){}try{R.up&&R.up.close()}catch(e){}try{peer.destroy()}catch(e){}}};
+ R.down=down;R.fire=fire;const ph=()=>{try{R.api.leave()}catch(e){}};addEventListener('pagehide',ph);addEventListener('beforeunload',ph);R.ph=ph;
+ if(isHost){R.tick=setInterval(()=>{if(R.dirty&&R.live){R.dirty=false;bcast({t:'peers',list:[...R.peers.entries()]});fire()}},80)}
+ return R}
+function p2pTryClient(hostId){return new Promise((resolve,reject)=>{let done=false,R=null;const peer=new Peer(undefined,{debug:0});
+ const fin=(v,e)=>{if(done)return;done=true;clearTimeout(tm);if(e||!v){try{peer.destroy()}catch(x){}}if(e)reject(e);else resolve(v)};
+ const tm=setTimeout(()=>fin(null),9000);
+ peer.on('error',err=>{const t=err&&err.type;if(!done){if(t==='peer-unavailable')fin(null);else fin(null,err||new Error('peer'))}else if(R&&t!=='peer-unavailable')R.down()});
+ peer.on('disconnected',()=>{});
+ peer.on('open',id=>{const conn=peer.connect(hostId,{serialization:'json',reliable:true});
+  conn.on('data',m=>{if(!done){if(m&&m.t==='welcome'){R=p2pRoom(id,false,peer);R.up=conn;fin(R.api)}else if(m&&m.t==='full'){fin(null,new Error('full'))}return}if(R)R.onMsg(hostId,m)});
+  conn.on('close',()=>{if(!done)fin(null);else if(R)R.down()});conn.on('error',()=>{if(R&&done)R.down()})})})}
+function p2pTryHost(hostId){return new Promise((resolve,reject)=>{let done=false;const peer=new Peer(hostId,{debug:0});
+ const tm=setTimeout(()=>{if(!done){done=true;try{peer.destroy()}catch(x){}reject(new Error('broker timeout'))}},9000);
+ peer.on('error',err=>{const t=err&&err.type;if(!done){done=true;clearTimeout(tm);try{peer.destroy()}catch(x){}if(t==='unavailable-id')resolve(null);else reject(err||new Error('peer'))}});
+ peer.on('open',id=>{if(done)return;done=true;clearTimeout(tm);const R=p2pRoom(id,true,peer);
+  peer.on('connection',conn=>{conn.on('open',()=>{if(R.peers.size>=P2P_MAX){try{conn.send({t:'full'})}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},300);return}
+    R.conns.set(conn.peer,conn);R.peers.set(conn.peer,{});try{conn.send({t:'welcome'})}catch(e){}R.dirty=true;
+    conn.on('data',m=>R.onMsg(conn.peer,m));
+    const gone=()=>{if(R.conns.get(conn.peer)===conn){R.conns.delete(conn.peer);R.peers.delete(conn.peer);R.dirty=true}};conn.on('close',gone);conn.on('error',gone)})});
+  peer.on('disconnected',()=>{});resolve(R.api)})})}
+async function p2pJoin(name){await p2pLoad();const hostId='gtrmp-'+String(name).toLowerCase().replace(/[^a-z0-9]/g,'');
+ let err=null;for(let i=0;i<3;i++){let r=null;try{r=await p2pTryClient(hostId)}catch(e){if(e&&e.message==='full')throw e;err=e}if(r)return r;try{r=await p2pTryHost(hostId)}catch(e){err=e}if(r)return r}
+ throw err||new Error('join failed')}
+function p2pLobby(){const pres={};return{presence:async p=>{for(const k in p){if(p[k]===null)delete pres[k];else pres[k]=p[k]}},peers:()=>[],onPeers:f=>{setTimeout(()=>{try{f({peers:[],joined:[],left:[],updated:[]})}catch(e){}},0);return()=>{}},onConnection:f=>{setTimeout(()=>{try{f(true)}catch(e){}},0);return()=>{}},connected:()=>true,join:p2pJoin,leave:async()=>{}}}
+{const _mp=mpPick;mpPick=function(skip){if(!MP.p2p)return _mp(skip);for(let i=1;i<10;i++){const c='GTR-PUB'+i;if(c!==skip)return c}return mpCode()}}
 
 // ================= AUTOSAVE: cash, weapons + ammo, items, owned cars. One slot shared by single player and multiplayer =================
 const SAVE={key:'gtr_save_v1',last:'',ok:true,t:0};
