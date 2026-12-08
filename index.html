@@ -59,7 +59,6 @@ svg .c{fill:var(--cut,#000)}
 </style>
 </head>
 <body>
-<div id="hud"><b>STEP 5 / DEALERS</b><br>WASD move · Shift sprint · Space jump<br>M1 (left click) attack / shoot (hold for MAC-10) · Hold Q (or M2) to aim · R reload · Hold E weapon wheel, M1 swaps the weapon in a slot<br>C crouch · V first/third person (or the button top right) · H hurt · K kill · Wheel zoom<br>P phone: COMPASS, GARAGE + STATS apps (left / right switch app, up / down select, ENTER calls your car, MENU to exit). Works while driving too: Z / X select, 1 2 3 switch app · F talk to a dealer or Keyan · J +$1000 test cash · M mute</div>
 <div id="bars"><div class="lbl"><span>HP</span><span id="hpn">100</span></div><div class="bar"><i id="hpf"></i></div><div class="lbl" style="margin-top:11px"><span>STAMINA</span></div><div class="bar st" id="stb"><i id="stf"></i></div></div>
 <div id="wpn"></div><div id="dim"></div><div id="wheel"><div id="wc"></div></div><div id="msg"></div><div id="hurt"></div><div id="cross"></div><button id="fpbtn" tabindex="-1">First person [V]</button>
 <div id="ov"><h1>Grand Theft Reality</h1><p>Step 5: dealers. You start with $500, fists and a knife. Hit P for your phone, follow the compass to the nearest dealer and buy something. Keyan's Keys sells cars: buy one, then call it from the GARAGE app on your phone.</p><p class="go">Click to play</p></div>
@@ -311,9 +310,25 @@ G.chip=function(root){if(!G.user||$('.ga-chip',root))return;css();const c=el('bu
 G.hdr=function(){const u=G.user;if(!u)return'';return'<div class="gah"><img alt="" src="'+avUrl(u.av,u.name)+'"><div><b>'+esc((u.tag?'['+u.tag+'] ':'')+u.name)+'</b><span>'+(u.bio?esc(u.bio).toUpperCase():'WEST SYDNEY')+'</span></div></div>'};
 G.mpName=()=>G.user&&G.user.name?G.user.name.slice(0,14):'';
 G.lvl=()=>{try{return XP.lv|0}catch(e){return 0}};
+
+function dailyCard(amt,streak){if(!$('#ga-dcss')){const st=el('style');st.id='ga-dcss';st.textContent=`
+.ga-daily{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;z-index:99990;display:flex;align-items:center;gap:9px;padding:5px 13px 5px 5px;border-radius:999px;background:linear-gradient(135deg,rgba(18,10,30,.92),rgba(40,16,52,.92));border:1px solid rgba(255,216,74,.55);box-shadow:0 0 18px rgba(255,170,30,.35),inset 0 0 12px rgba(255,216,74,.08);color:#fff;font:800 11px/1 system-ui,sans-serif;letter-spacing:.14em;pointer-events:none;transform:translate(-50%,-70px);opacity:0;animation:gadin 4.2s cubic-bezier(.2,.9,.3,1.1) forwards;overflow:hidden}
+.ga-daily:after{content:"";position:absolute;top:0;bottom:0;width:36px;left:-50px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:gadsh 1.1s .5s ease-out 1}
+.ga-daily i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc531 55%,#d9890a);color:#5a3300;font:900 14px/1 system-ui;font-style:normal;box-shadow:0 0 8px rgba(255,200,40,.7)}
+.ga-daily b{color:#ffd84a;font-weight:900;font-size:13px;letter-spacing:.06em}
+.ga-daily span{color:#c9bde3;font-size:9px;letter-spacing:.2em}
+.ga-daily em{display:flex;gap:3px;margin-left:2px;font-style:normal}.ga-daily em u{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.22);text-decoration:none}.ga-daily em u.on{background:#ff3d81;box-shadow:0 0 5px #ff3d81}
+@keyframes gadin{0%{opacity:0;transform:translate(-50%,-70px) scale(.9)}12%{opacity:1;transform:translate(-50%,0) scale(1)}86%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-30px) scale(.96)}}
+@keyframes gadsh{to{left:130%}}
+@media(max-width:760px){.ga-daily{top:calc(54px + env(safe-area-inset-top,0px))}}`;D.head.appendChild(st)}
+ const old=$('.ga-daily');if(old)old.remove();
+ let dots='';const n=Math.min(streak,7);for(let i=0;i<7;i++)dots+='<u'+(i<n?' class="on"':'')+'></u>';
+ const c=el('div','ga-daily','<i>$</i><div><b>+$'+amt+'</b><br><span>DAILY BONUS</span></div><em>'+dots+'</em>');
+ D.body.appendChild(c);setTimeout(()=>{try{c.remove()}catch(e){}},4400)}
+G.dailyCard=dailyCard;
 G.onStart=function(){const u=byId(G.user&&G.user.id);if(!u)return;const t=today();if(u.bonusDay===t)return;
  const streak=u.bonusDay===yest()?(u.streak|0)+1:1,amt=Math.min(500,100+50*(streak-1));u.bonusDay=t;u.streak=streak;u.bestStreak=Math.max(u.bestStreak|0,streak);u.bonusTotal=(u.bonusTotal|0)+amt;putUser(u);G.user=u;
- try{addCash(amt);try{XP.add(40+10*Math.min(streak,10),'DAILY LOGIN')}catch(e){}if(typeof flash==='function')flash('DAILY BONUS $'+amt+'  -  DAY '+streak,3200);if(typeof saveNow==='function')saveNow(true)}catch(e){}};
+ try{addCash(amt);try{XP.add(40+10*Math.min(streak,10),'DAILY LOGIN')}catch(e){}try{dailyCard(amt,streak)}catch(e){if(typeof flash==='function')flash('DAILY BONUS $'+amt,2200)}if(typeof saveNow==='function')saveNow(true)}catch(e){}};
 // ================= boot =================
 G.runGame=function(){if(G.ran)return;G.ran=true;const src=D.getElementById('gtrgame');if(!src)return;const s=D.createElement('script');s.text=src.textContent;D.body.appendChild(s)};
 G.run=function(){if(G.ready)G.runGame()};
@@ -3742,7 +3757,7 @@ const MAIN=[['play','PLAY','GO'],['howto','HOW TO PLAY','NEW'],['prof','PROFILE'
 const TICK=['WEST SYDNEY','NO SLEEP','WATCH THE COPS','HIT THE K-MART','ROB THE SERVO','KEEP YOUR HEAD DOWN','CASH IS KING','BUY A GAT FROM ASTON','DONT BE A DOG','SHE\'LL BE RIGHT'];
 root.innerHTML='<div class="vg"></div><div class="pf"></div><div class="sc"></div><div class="bar t"></div><div class="bar b"></div>'+
 '<div class="col"><div class="tag"><b>ALPHA</b>WEST SYDNEY</div><h1 id="mmh"><span class="a">GRAND THEFT</span><span class="e">REALITY</span></h1><div class="sub">No sleep <i>/</i> no mercy <i>/</i> no worries</div><div id="mmc"></div></div>'+
-'<div class="tk"><div>'+(TICK.join('   //   ')+'   //   ').repeat(3)+'</div></div><button class="sd" id="mmsd">SOUND: OFF</button><div class="ver">BUILD 115</div><div class="hint" id="mmhint">CLICK ANYWHERE FOR SOUND</div><div class="toast" id="mmto"></div>';
+'<div class="tk"><div>'+(TICK.join('   //   ')+'   //   ').repeat(3)+'</div></div><button class="sd" id="mmsd">SOUND: OFF</button><div class="ver">BUILD 116</div><div class="hint" id="mmhint">CLICK ANYWHERE FOR SOUND</div><div class="toast" id="mmto"></div>';
 document.body.appendChild(root);try{GTRA.chip(root)}catch(e){}
 const fade=document.createElement('div');fade.id='mmf';document.body.appendChild(fade);
 const cont=$('mmc');
@@ -5412,7 +5427,7 @@ function mpBar(){mpUI();const U=MP.ui,off=MP.st==='off'||MP.st==='idle'||MP.st==
  U.bar.className=MP.st==='off'?'off':MP.conn?'':'rc';const live=MP.st==='live';
  U.st.innerHTML='<span class="dot"></span>'+(MP.st==='off'?'SOLO':MP.st==='boot'?'FINDING A SERVER':MP.st==='err'?'ERROR':!MP.conn?'RECONNECTING':'ONLINE');
  if(!live){U.code.textContent=MP.st==='off'?'OFFLINE':'----';U.n.textContent='-/'+MP_MAX;U.ping.textContent='--';U.ping.className='pg';U.up.textContent='--:--';U.fr.textContent='0';U.kd.textContent=MP.me.k+' / '+MP.me.d;
-  U.hint.textContent=MP.st==='off'?'MULTIPLAYER UNAVAILABLE  ·  PLAYING SOLO':MP.st==='err'?'B SERVERS  ·  RETRY':'MATCHMAKING...';for(const i of U.pips.children)i.className='';return}
+  U.hint.textContent=MP.st==='off'?'MULTIPLAYER UNAVAILABLE  ·  PLAYING SOLO':MP.st==='err'?(MP.why?MP.why.slice(0,70):'B SERVERS  ·  RETRY'):'MATCHMAKING...';for(const i of U.pips.children)i.className='';return}
  const pl=mpPlayers(),n=pl.length;U.code.textContent=MP.code;U.n.textContent=n+'/'+MP_MAX;[...U.pips.children].forEach((e,i)=>e.className=i===0?'me':i<n?'on':'');
  let jt=MP.me.jt,fr=0;for(const p of pl){if(p.jt&&p.jt<jt)jt=p.jt;fr+=p.k||0}U.up.textContent=mpTime(Date.now()-jt);U.fr.textContent=fr;U.kd.textContent=MP.me.k+' / '+MP.me.d+(MP.prot>0?' *':'');
  const pg=MP.ping;U.ping.textContent=pg?pg+' MS':'--';U.ping.className='pg '+(!pg?'':pg<90?'g':pg<180?'y':'r');U.hint.textContent='TAB PLAYERS  ·  B SERVERS  ·  T CHAT'+(MP.prot>0?'  ·  SPAWN SHIELD':'')}
@@ -5435,7 +5450,7 @@ async function mpJoin(code){if(MP.busy||!MP.lobby||!mpOkCode(code))return false;
   r.onPeers(mpPeers,e=>{if(MP.room===r){MP.st='err';mpBar()}});
   r.on('hit',mpOnHit);r.on('kill',mpOnKill);r.on('chat',mpOnChat);r.on('ping',mpOnPing);r.onConnection(c=>{if(MP.room===r){MP.conn=c;mpBar()}});
   MP.st='live';mpSend(0,true);mpBar();setTimeout(()=>mpFullCheck(r,code),1600);mpToast('JOINED '+code);MP.busy=false;return true}
- catch(e){MP.busy=false;MP.st='err';MP.room=null;mpBar();mpToast('COULD NOT JOIN');return false}}
+ catch(e){MP.busy=false;MP.st='err';MP.room=null;mpBar();MP.why=(typeof p2pWhyText==='function'&&MP.p2p)?p2pWhyText():'';mpToast(MP.p2p&&P2P.why?({script:'MULTIPLAYER SCRIPT BLOCKED',broker:'CANNOT REACH MATCHMAKER',ice:'CANNOT REACH OTHER PLAYER'})[P2P.why]:'COULD NOT JOIN');return false}}
 function mpFullCheck(r,code){if(MP.room!==r)return;const pl=r.peers().filter(p=>p.kind==='viewer').map(p=>({peer:p.peer,jt:+p.presence.jt||1e15,me:p.isMe&&p.sameTab})).sort((a,b)=>a.jt-b.jt||(a.peer<b.peer?-1:1));
  const i=pl.findIndex(p=>p.me);if(i>=MP_MAX){mpToast('SERVER FULL - FINDING ANOTHER');MP.busy=false;mpJoin(mpPick(code))}}
 function mpPeers(ch){const r=MP.room;if(!r)return;let me=null;for(const p of ch.peers)if(p.isMe&&p.sameTab){me=p.peer;break}if(me)MP.me.peer=me;
@@ -5537,7 +5552,7 @@ function mpPanel(show,mode){mpUI();const U=MP.ui;if(show===false){MP.open=false;
 function mpSrvView(bx,pick,ingame){const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
  const list=mpServers(),ready=!!MP.lobby&&MP.lobbyReady&&!MP.lobbyBad;let tot=0,all=0;for(const s of list)tot+=s.n;if(MP.lobby)for(const p of MP.lobby.peers())if(p.kind==='viewer')all++;
  const st=h('div','mst');for(const [l,v] of[['ONLINE NOW',all||'-'],['SERVERS',list.length],['IN GAME',tot],['SERVER SIZE',MP_MAX]]){const d=h('div');d.appendChild(h('small','',l));d.appendChild(h('b','',String(v)));st.appendChild(d)}bx.appendChild(st);
- if(!ready){bx.appendChild(h('div','mem',MP.noRoom||MP.lobbyBad?'COULD NOT REACH THE MULTIPLAYER RELAY. CHECK YOUR CONNECTION, THEN GO BACK AND TRY AGAIN':'CONNECTING...'));if(!(MP.noRoom||MP.lobbyBad))return}
+ if(!ready){bx.appendChild(h('div','mem',MP.noRoom||MP.lobbyBad?((typeof p2pWhyText==='function'&&P2P.why)?p2pWhyText():'COULD NOT REACH THE MULTIPLAYER RELAY. CHECK YOUR CONNECTION, THEN GO BACK AND TRY AGAIN'):'CONNECTING...'));if(!(MP.noRoom||MP.lobbyBad))return}
  else if(!list.length)bx.appendChild(h('div','mem','NO ACTIVE SERVERS YET. HIT QUICK PLAY TO OPEN ONE'));
  for(const s of list){const r=h('div','mrow'+(s.code===MP.code&&ingame?' me':''));r.appendChild(h('div','mcd',s.code));const pp=h('div','mpl');const bar=h('div','mbar'),u=h('u');u.style.width=(s.n/MP_MAX*100)+'%';bar.appendChild(u);pp.appendChild(bar);pp.appendChild(h('span','',s.n+'/'+MP_MAX));r.appendChild(pp);
   const here=ingame&&s.code===MP.code,b=h('button','',here?'HERE':s.n>=MP_MAX?'FULL':'JOIN');b.disabled=here||s.n>=MP_MAX||!ready;b.onclick=()=>pick(s.code);r.appendChild(b);bx.appendChild(r)}
@@ -6987,8 +7002,11 @@ function kmTick(dt){kmJunkTick();
 
 // ================= PEER-TO-PEER MULTIPLAYER (works on any website, no claude.ai needed) =================
 // Players connect straight to each other with WebRTC (PeerJS free public relay finds them). One player in each server code is the host and relays for the rest.
-const P2P_LIB='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',P2P_MAX=16;
-function p2pLoad(){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement('script');s.src=P2P_LIB;s.onload=()=>window.Peer?res():rej(new Error('no peer'));s.onerror=()=>rej(new Error('load'));document.head.appendChild(s);setTimeout(()=>rej(new Error('timeout')),10000)})}
+const P2P_LIBS=['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'],P2P_MAX=16;
+const P2P={why:'',cfg:{debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:global.stun.twilio.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}}};
+function p2pWhyText(){const w=P2P.why;return w==='script'?'YOUR BROWSER OR NETWORK IS BLOCKING THE MULTIPLAYER SCRIPT (TRY TURNING OFF AD BLOCKER OR USE ANOTHER NETWORK)':w==='broker'?'COULD NOT REACH THE MATCHMAKING SERVER (NETWORK, VPN OR SCHOOL WIFI MAY BLOCK IT)':w==='ice'?'FOUND THE SERVER BUT COULD NOT CONNECT TO THE OTHER PLAYER (TRY ANOTHER NETWORK OR TURN OFF VPN)':'COULD NOT CONNECT TO MULTIPLAYER'}
+function p2pLoad1(u){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement('script');let d=false;const f=e=>{if(d)return;d=true;clearTimeout(t);if(e){try{s.remove()}catch(x){}rej(new Error('load'))}else window.Peer?res():rej(new Error('no peer'))};s.src=u;s.onload=()=>f(0);s.onerror=()=>f(1);const t=setTimeout(()=>f(1),7000);document.head.appendChild(s)})}
+async function p2pLoad(){if(window.Peer)return;for(const u of P2P_LIBS){try{await p2pLoad1(u);if(window.Peer)return}catch(e){}}P2P.why='script';throw new Error('script')}
 function p2pRoom(selfId,isHost,peer){
  const R={selfId,isHost,peers:new Map([[selfId,{}]]),evh:{},pl:[],cl:[],conns:new Map(),up:null,dirty:false,live:true,left:false,tick:0,cur:[]};
  const snap=()=>[...R.peers.entries()].map(([id,v])=>({peer:id,by:null,isMe:id===selfId,sameTab:id===selfId,kind:'viewer',guest:false,presence:Object.freeze(Object.assign({},v)),updatedAt:Date.now()}));
@@ -7011,17 +7029,17 @@ function p2pRoom(selfId,isHost,peer){
  R.down=down;R.fire=fire;const ph=()=>{try{R.api.leave()}catch(e){}};addEventListener('pagehide',ph);addEventListener('beforeunload',ph);R.ph=ph;
  if(isHost){R.tick=setInterval(()=>{if(R.dirty&&R.live){R.dirty=false;bcast({t:'peers',list:[...R.peers.entries()]});fire()}},80)}
  return R}
-function p2pTryClient(hostId){return new Promise((resolve,reject)=>{let done=false,R=null;const peer=new Peer(undefined,{debug:0});
+function p2pTryClient(hostId){return new Promise((resolve,reject)=>{let done=false,R=null;const peer=new Peer(undefined,P2P.cfg);
  const fin=(v,e)=>{if(done)return;done=true;clearTimeout(tm);if(e||!v){try{peer.destroy()}catch(x){}}if(e)reject(e);else resolve(v)};
- const tm=setTimeout(()=>fin(null),9000);
- peer.on('error',err=>{const t=err&&err.type;if(!done){if(t==='peer-unavailable')fin(null);else fin(null,err||new Error('peer'))}else if(R&&t!=='peer-unavailable')R.down()});
+ let opened=false;const tm=setTimeout(()=>{if(!done)P2P.why=opened?'ice':'broker';fin(null)},9000);
+ peer.on('error',err=>{const t=err&&err.type;if(!done){if(t==='peer-unavailable')fin(null);else{if(!opened)P2P.why='broker';fin(null,err||new Error('peer'))}}else if(R&&t!=='peer-unavailable')R.down()});
  peer.on('disconnected',()=>{});
- peer.on('open',id=>{const conn=peer.connect(hostId,{serialization:'json',reliable:true});
+ peer.on('open',id=>{opened=true;const conn=peer.connect(hostId,{serialization:'json',reliable:true});
   conn.on('data',m=>{if(!done){if(m&&m.t==='welcome'){R=p2pRoom(id,false,peer);R.up=conn;fin(R.api)}else if(m&&m.t==='full'){fin(null,new Error('full'))}return}if(R)R.onMsg(hostId,m)});
   conn.on('close',()=>{if(!done)fin(null);else if(R)R.down()});conn.on('error',()=>{if(R&&done)R.down()})})})}
-function p2pTryHost(hostId){return new Promise((resolve,reject)=>{let done=false;const peer=new Peer(hostId,{debug:0});
- const tm=setTimeout(()=>{if(!done){done=true;try{peer.destroy()}catch(x){}reject(new Error('broker timeout'))}},9000);
- peer.on('error',err=>{const t=err&&err.type;if(!done){done=true;clearTimeout(tm);try{peer.destroy()}catch(x){}if(t==='unavailable-id')resolve(null);else reject(err||new Error('peer'))}});
+function p2pTryHost(hostId){return new Promise((resolve,reject)=>{let done=false;const peer=new Peer(hostId,P2P.cfg);
+ const tm=setTimeout(()=>{if(!done){done=true;try{peer.destroy()}catch(x){}P2P.why='broker';reject(new Error('broker timeout'))}},9000);
+ peer.on('error',err=>{const t=err&&err.type;if(!done){done=true;clearTimeout(tm);try{peer.destroy()}catch(x){}if(t==='unavailable-id'){P2P.why='ice';resolve(null)}else{P2P.why='broker';reject(err||new Error('peer'))}}});
  peer.on('open',id=>{if(done)return;done=true;clearTimeout(tm);const R=p2pRoom(id,true,peer);
   peer.on('connection',conn=>{conn.on('open',()=>{if(R.peers.size>=P2P_MAX){try{conn.send({t:'full'})}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},300);return}
     R.conns.set(conn.peer,conn);R.peers.set(conn.peer,{});try{conn.send({t:'welcome'})}catch(e){}R.dirty=true;
@@ -7030,7 +7048,7 @@ function p2pTryHost(hostId){return new Promise((resolve,reject)=>{let done=false
   peer.on('disconnected',()=>{});resolve(R.api)})})}
 async function p2pJoin(name){await p2pLoad();const hostId='gtrmp-'+String(name).toLowerCase().replace(/[^a-z0-9]/g,'');
  let err=null;for(let i=0;i<3;i++){let r=null;try{r=await p2pTryClient(hostId)}catch(e){if(e&&e.message==='full')throw e;err=e}if(r)return r;try{r=await p2pTryHost(hostId)}catch(e){err=e}if(r)return r}
- throw err||new Error('join failed')}
+ if(!P2P.why)P2P.why='broker';throw err||new Error('join failed')}
 function p2pLobby(){const pres={};return{presence:async p=>{for(const k in p){if(p[k]===null)delete pres[k];else pres[k]=p[k]}},peers:()=>[],onPeers:f=>{setTimeout(()=>{try{f({peers:[],joined:[],left:[],updated:[]})}catch(e){}},0);return()=>{}},onConnection:f=>{setTimeout(()=>{try{f(true)}catch(e){}},0);return()=>{}},connected:()=>true,join:p2pJoin,leave:async()=>{}}}
 {const _mp=mpPick;mpPick=function(skip){if(!MP.p2p)return _mp(skip);for(let i=1;i<10;i++){const c='GTR-PUB'+i;if(c!==skip)return c}return mpCode()}}
 
